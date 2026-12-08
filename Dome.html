@@ -103,6 +103,9 @@ table {
 #sidebar td {
   overflow-wrap: anywhere;
 }
+.toggle-disabled {
+  opacity: 0.5;
+}
 
 div#strut_list {
   margin: 20px;
@@ -203,7 +206,7 @@ table#strut_table {
       <tr><td><svg width="30" height="10"><circle cx="15" cy="5" r="4" class="strip-start"/></svg></td><td>Strip Start</td></tr>
       <tr><td><input type="checkbox" id="toggle-triangle-opacity"></td><td>Triangle Background</td></tr>
       <tr><td><input type="checkbox" id="toggle-group-overlays"></td><td>Group Overlay</td></tr>
-      <tr><td><input type="checkbox" id="toggle-group-colors"></td><td>Use Group Colors</td></tr>
+      <tr><td><input type="checkbox" id="toggle-group-colors"></td><td><label id="toggle-group-colors-label" for="toggle-group-colors">Use Group Colors</label></td></tr>
       <tr><td><input type="checkbox" id="toggle-group-power-looms"></td><td>Group Power Looms</td></tr>
       <tr><td><input type="checkbox" id="toggle-debug-info"></td><td>Debug Info</td></tr>
     </table>
@@ -2133,6 +2136,18 @@ function setGroupOverlaysVisible(visible) {
   }
 }
 
+function syncGroupColorsToggleAvailability() {
+  const overlayToggle = document.getElementById("toggle-group-overlays");
+  const colorsToggle = document.getElementById("toggle-group-colors");
+  const colorsLabel = document.getElementById("toggle-group-colors-label");
+  if (!overlayToggle || !colorsToggle) return;
+
+  colorsToggle.disabled = !overlayToggle.checked;
+  if (colorsLabel) {
+    colorsLabel.classList.toggle("toggle-disabled", colorsToggle.disabled);
+  }
+}
+
 (function initGroupOverlayToggle() {
   const toggle = document.getElementById("toggle-group-overlays");
   if (!toggle) return;
@@ -2144,10 +2159,12 @@ function setGroupOverlaysVisible(visible) {
 
   toggle.checked = enabled;
   setGroupOverlaysVisible(enabled);
+  syncGroupColorsToggleAvailability();
 
   toggle.addEventListener("change", function () {
     const isEnabled = this.checked;
     setGroupOverlaysVisible(isEnabled);
+    syncGroupColorsToggleAvailability();
     localStorage.setItem(GROUP_OVERLAYS_STORAGE_KEY, String(isEnabled));
   });
 })();
