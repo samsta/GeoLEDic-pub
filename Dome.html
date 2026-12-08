@@ -1838,6 +1838,19 @@ function drawGroupPowerLooms() {
   const hubsByIndex = new Map(
     Object.values(hubs).map(hub => [hub.ix, flatten3dCoordinates(hub.center)])
   );
+  const groupIdsByHubIndex = new Map();
+  for (const hub of Object.values(hubs)) {
+    const adjacentStrips = new Set(
+      hub.struts.flatMap(({strut}) => strut.edges
+        .map(edge => edge.strip)
+        .filter(stripId => stripId !== null && stripId !== undefined))
+    );
+    groupIdsByHubIndex.set(hub.ix, new Set(
+      groups
+        .filter(group => group.strips.some(stripId => adjacentStrips.has(stripId)))
+        .map(group => group.id)
+    ));
+  }
   const strutLengthsByHubPair = new Map();
   for (const strut of struts) {
     const [firstHubKey, secondHubKey] = strut.hub_keys;
@@ -1912,6 +1925,7 @@ function drawGroupPowerLooms() {
     const loomColor = darkerGroupColor(GROUP_COLORS[group.id % GROUP_COLORS.length]);
     for (const hubId of new Set(group.route)) {
       if (!powered_hubs.includes(hubId)) continue;
+      if (!groupIdsByHubIndex.get(hubId)?.has(group.id)) continue;
       const position = hubsByIndex.get(hubId);
       if (!position) continue;
 
