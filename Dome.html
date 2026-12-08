@@ -5,6 +5,46 @@
 polygon {
   stroke: black;
 }
+#svg > *,
+#svg .group-power-loom,
+#svg .group-power-loom-label,
+#svg .group-loom-hub-ring,
+#svg .hub,
+#svg .hub-label {
+  transition: opacity 140ms ease;
+}
+#svg.loom-focus > :not(#group-power-looms) {
+  opacity: 0.14;
+}
+#svg.loom-focus #group-power-looms .group-power-loom:not(.focused-loom-element),
+#svg.loom-focus #group-power-looms .group-power-loom-label:not(.focused-loom-element),
+#svg.loom-focus #group-power-looms .group-loom-hub-ring:not(.focused-loom-element) {
+  opacity: 0.14;
+}
+#svg.loom-focus .focused-loom-hub {
+  opacity: 1 !important;
+}
+.loom-info {
+  margin-top: 8px;
+  font: 14px/1.4 sans-serif;
+}
+.loom-info h3 {
+  margin: 8px 0 4px;
+}
+.loom-info table {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.loom-info th,
+.loom-info td {
+  padding: 3px 6px;
+  border: 1px solid #aaa;
+  text-align: right;
+}
+.loom-info th:first-child,
+.loom-info td:first-child {
+  text-align: left;
+}
 html, body {
   height: 100%;
   margin: 0;
@@ -148,14 +188,19 @@ table#strut_table {
       <tr><td><svg width="30" height="25"><circle cx="15" cy="12.5" r="10" class="hub unpowered-hub"/></svg></td><td>Unpowered Hub</td></tr>
       <tr><td><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" class="signal-wire"/></svg></td><td>Signal Wire</td></tr>
       <tr><td><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" class="power-wire"/></svg></td><td>Power Wire</td></tr>
+      <tr><td><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" stroke="#333" stroke-width="6" stroke-linecap="round"/></svg></td><td>Group Power Loom</td></tr>
       <tr><td><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" class="led-strip"/></svg></td><td>LED Strip</td></tr>
       <tr><td><svg width="30" height="10"><circle cx="15" cy="5" r="4" class="strip-start"/></svg></td><td>Strip Start</td></tr>
       <tr><td><input type="checkbox" id="toggle-triangle-opacity"></td><td>Triangle Background</td></tr>
+      <tr><td><input type="checkbox" id="toggle-group-overlays"></td><td>Group Overlay</td></tr>
+      <tr><td><input type="checkbox" id="toggle-group-colors"></td><td>Use Group Colors</td></tr>
+      <tr><td><input type="checkbox" id="toggle-group-power-looms"></td><td>Group Power Looms</td></tr>
       <tr><td><input type="checkbox" id="toggle-debug-info"></td><td>Debug Info</td></tr>
     </table>
   </div>
   <div id="sidebar">
     <div id="stats"></div>
+    <div id="loom-info" class="loom-info" aria-label="Group power loom metrics"></div>
     <div id="element_info"></div>
   </div>
 </div>
@@ -577,7 +622,15 @@ struts = [{"start": [-1.854, 5.706, 0.0], "end": [-0.0, 6.0, 0.0], "center": [-0
 {"start": [-0.0, 0.0, 6.0], "end": [-1.26, -0.409, 5.851], "center": [-0.63, -0.2045, 5.9254999999999995], "tier": 11, "type": "A", "extends_beyond_corner": null, "original_length": 1.3330723911326046, "length": 1.155, "edges": [{"triangle": 156, "edge": 0, "strip": 30}, {"triangle": 157, "edge": 2, "strip": 30}], "ix": 246},
 {"start": [-0.0, 0.0, 6.0], "end": [-0.0, -1.325, 5.851], "center": [-0.0, -0.6625, 5.9254999999999995], "tier": 11, "type": "A", "extends_beyond_corner": null, "original_length": 1.3333514165440408, "length": 1.155, "edges": [{"triangle": 157, "edge": 0, "strip": 30}, {"triangle": 158, "edge": 2, "strip": 30}], "ix": 247},
 {"start": [-0.0, 0.0, 6.0], "end": [1.26, -0.409, 5.851], "center": [0.63, -0.2045, 5.9254999999999995], "tier": 11, "type": "A", "extends_beyond_corner": null, "original_length": 1.3330723911326046, "length": 1.155, "edges": [{"triangle": 158, "edge": 0, "strip": 30}, {"triangle": 159, "edge": 2, "strip": 30}], "ix": 248},
-{"start": [0.779, 1.072, 5.851], "end": [-0.0, 0.0, 6.0], "center": [0.3895, 0.536, 5.9254999999999995], "tier": 11, "type": "A", "extends_beyond_corner": null, "original_length": 1.3335014060734995, "length": 1.155, "edges": [{"triangle": 155, "edge": 2, "strip": 30}, {"triangle": 159, "edge": 0, "strip": 30}], "ix": 249}]
+{"start": [0.779, 1.072, 5.851], "end": [-0.0, 0.0, 6.0], "center": [0.3895, 0.536, 5.9254999999999995], "tier": 11, "type": "A", "extends_beyond_corner": null, "original_length": 1.3335014060734995, "length": 1.155, "edges": [{"triangle": 155, "edge": 2, "strip": 30}, {"triangle": 159, "edge": 0, "strip": 30}], "ix": 249}];
+groups = [{"id": 0, "strips": [10, 1, 12, 11], "route": [19, 39, 59, 40, 21, 22, 42, 61]},
+{"id": 1, "strips": [2, 13, 25, 14], "route": [4, 3, 23, 43, 63, 77, 78]},
+{"id": 2, "strips": [3, 15, 16, 4], "route": [4, 24, 25, 45, 46, 47, 28, 8, 7]},
+{"id": 3, "strips": [5, 26, 30], "route": [11, 30, 49, 29, 48, 66, 79, 86, 90]},
+{"id": 4, "strips": [6, 18, 17, 27], "route": [11, 12, 31, 50, 67, 80, 81]},
+{"id": 5, "strips": [7, 19, 20, 21], "route": [15, 34, 54, 70, 52, 33, 52, 51]},
+{"id": 6, "strips": [8, 22, 28, 23], "route": [15, 16, 35, 55, 71, 83, 84, 73]},
+{"id": 7, "strips": [9, 0, 24, 29], "route": [19, 38, 37, 57, 58, 74, 75]}];
 //> DOMEDATA
 
 hub_names = [
@@ -623,6 +676,14 @@ debugInfoEnabled = false;
 const CENTER = [650, 650];
 const TWO_PI = 2 * Math.PI;
 
+var group_polygons = [null, null, null, null, null, null, null, null];
+var group_polygon_edges = Array.from({length: 8}, () => new Map());
+const groupLoomMetrics = new Map();
+const GROUP_COLORS = [
+  "#e63946", "#2a9d8f", "#3a86ff", "#f77f00",
+  "#8338ec", "#0081a7", "#c9184a", "#6a994e"
+];
+
 function colorFromIndex(index){
   return "rgb(" + 255*Math.sqrt(0.5 + (index & 0x1)/2) + ", "
     + 255*Math.sqrt(((index >> 1) & 0x3)/3) + ", "
@@ -652,6 +713,60 @@ function strutTypeColor(type) {
       return "#800080";
   }
 }
+
+function hatchFromGroupIndex(index) {
+  // Return a hatch pattern based on the group index: none, diagonal lines in
+  // both directions, horizontal, vertical, crosshatch, dashed, or dotted.
+  switch (index % 8) {
+    case 0:
+      return "none";
+    case 1:
+      return "url(#diagonalHatch)";
+    case 2:
+      return "url(#reverseDiagonalHatch)";
+    case 3:
+      return "url(#horizontalHatch)";
+    case 4:
+      return "url(#verticalHatch)";
+    case 5:
+      return "url(#crossHatch)";
+    case 6:
+      return "url(#dashedHatch)";
+    case 7:
+      return "url(#dottedHatch)";
+    default:
+      return "none";
+  }
+}
+
+function defineHatchPatterns(svg) {
+  const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+  const patterns = [
+    ["diagonalHatch", '<path d="M -3 3 L 3 -3 M 0 12 L 12 0 M 9 15 L 15 9"/>'],
+    ["reverseDiagonalHatch", '<path d="M -3 9 L 3 15 M 0 0 L 12 12 M 9 -3 L 15 3"/>'],
+    ["horizontalHatch", '<path d="M 0 3 H 12 M 0 9 H 12"/>'],
+    ["verticalHatch", '<path d="M 3 0 V 12 M 9 0 V 12"/>'],
+    ["crossHatch", '<path d="M 0 3 H 12 M 0 9 H 12 M 3 0 V 12 M 9 0 V 12"/>'],
+    ["dashedHatch", '<path d="M 0 6 H 12" stroke-dasharray="3 3"/>'],
+    ["dottedHatch", '<circle cx="2" cy="2" r="2" fill="#000" stroke="none"/><circle cx="8" cy="8" r="2" fill="#000" stroke="none"/>']
+  ];
+
+  for (const [id, markup] of patterns) {
+    const pattern = document.createElementNS("http://www.w3.org/2000/svg", "pattern");
+    pattern.setAttribute("id", id);
+    pattern.setAttribute("patternUnits", "userSpaceOnUse");
+    pattern.setAttribute("width", "12");
+    pattern.setAttribute("height", "12");
+    pattern.setAttribute("fill", "none");
+    pattern.setAttribute("stroke", "#000");
+    pattern.setAttribute("stroke-width", "1");
+    pattern.innerHTML = `<g opacity="0.7">${markup}</g>`;
+    defs.appendChild(pattern);
+  }
+
+  svg.insertBefore(defs, svg.firstChild);
+}
+
 
 function distance(a, b) {
   if (a.length == 3) {
@@ -929,6 +1044,7 @@ function showTriangleInfo(index) {
   var info = `<h2>Triangle ${triangle.id}</h2>
     <table>
     <tr><th>Strip</th><td>${triangle.strip}</td></tr>
+    <tr><th>Group</th><td>${triangle.group}</td></tr>
     </table>
     <pre>${debugInfoEnabled ? JSON.stringify(triangle, null, 2) : ""}</pre>`;
   document.getElementById("element_info").innerHTML = info;
@@ -1294,7 +1410,109 @@ function orderAndNameHubs() {
   }
 }
 
+function addGroupPolygon(group_id, polygon) {
+  var group_edges = group_polygon_edges[group_id];
+
+  // SVG polygons are single closed contours. Appending another triangle's
+  // points makes one self-intersecting contour, so track/cancel shared edges
+  // and draw only the boundary of the group as a compound SVG path.
+  for (let i = 0; i < polygon.points.numberOfItems; i++) {
+    const start = polygon.points.getItem(i);
+    const end = polygon.points.getItem((i + 1) % polygon.points.numberOfItems);
+    const startKey = `${start.x},${start.y}`;
+    const endKey = `${end.x},${end.y}`;
+    const edgeKey = startKey < endKey
+      ? `${startKey}|${endKey}`
+      : `${endKey}|${startKey}`;
+    const edge = group_edges.get(edgeKey);
+
+    if (edge) {
+      edge.count++;
+    } else {
+      group_edges.set(edgeKey, {
+        start: {x: start.x, y: start.y, key: startKey},
+        end: {x: end.x, y: end.y, key: endKey},
+        count: 1
+      });
+    }
+  }
+
+  if (group_polygons[group_id] === null) {
+    const groupPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    groupPath.setAttribute("class", "group-polygon");
+    groupPath.setAttribute("stroke", "black");
+    groupPath.setAttribute("fill-rule", "evenodd");
+    groupPath.setAttribute("pointer-events", "none");
+    group_polygons[group_id] = groupPath;
+  }
+
+  const boundaryEdges = Array.from(group_edges.values())
+    .filter(edge => edge.count % 2 === 1);
+  const outgoingEdges = new Map();
+  for (const edge of boundaryEdges) {
+    edge.used = false;
+    if (!outgoingEdges.has(edge.start.key)) {
+      outgoingEdges.set(edge.start.key, []);
+    }
+    outgoingEdges.get(edge.start.key).push(edge);
+  }
+
+  const pathParts = [];
+  for (const firstEdge of boundaryEdges) {
+    if (firstEdge.used) continue;
+
+    const startPoint = firstEdge.start;
+    let currentPoint = firstEdge.end;
+    firstEdge.used = true;
+    const points = [startPoint, currentPoint];
+    let closed = currentPoint.key === startPoint.key;
+
+    while (!closed) {
+      const candidates = outgoingEdges.get(currentPoint.key) || [];
+      let nextEdge = candidates.find(edge => !edge.used);
+      let reversed = false;
+
+      if (!nextEdge) {
+        nextEdge = boundaryEdges.find(edge => !edge.used && edge.end.key === currentPoint.key);
+        reversed = Boolean(nextEdge);
+      }
+      if (!nextEdge) break;
+
+      nextEdge.used = true;
+      currentPoint = reversed ? nextEdge.start : nextEdge.end;
+      points.push(currentPoint);
+      closed = currentPoint.key === startPoint.key;
+    }
+
+    pathParts.push(`M ${points[0].x} ${points[0].y} ` +
+      points.slice(1).map(point => `L ${point.x} ${point.y}`).join(" ") + " Z");
+  }
+
+  const groupPath = group_polygons[group_id];
+  groupPath.setAttribute("d", pathParts.join(" "));
+}
+
 var svg = document.getElementById("svg");
+defineHatchPatterns(svg);
+
+// Assign groups to triangles based on the strip they are on.
+for (group of groups) {
+  for (strip_ix of group.strips) {
+    for (triangle of triangles) {
+      if (strip_ix == triangle.strip) {
+        // If a triangle is already assigned to a different group, report it.
+        if (triangle.group !== undefined) {
+          if (triangle.group == group.id) continue; // same group, no problem
+          console.error(`Triangle ${triangle.id} is assigned to multiple groups: ${triangle.group} and ${group.id}`);
+        }
+        triangle["group"] = group.id;
+      }
+    }
+  }
+}
+
+const triangleLabels = document.createElementNS("http://www.w3.org/2000/svg", "g");
+triangleLabels.setAttribute("id", "triangle-labels");
 
 for (triangle of triangles) {
   if (triangle.no_leds) {
@@ -1315,6 +1533,7 @@ for (triangle of triangles) {
     [point.x, point.y] = flatten3dCoordinates(value);
     polygon.points.appendItem(point);
   }
+  addGroupPolygon(triangle.group, polygon);
 
   var centr = centroid(triangle.vertices);
   polygon.setAttribute("fill", colorFromIndex(triangle.strip));
@@ -1323,6 +1542,7 @@ for (triangle of triangles) {
     var index = this.getAttribute("data-triangle-ix");
     showTriangleInfo(index);
   });
+  
 
   // label the triangle with triangle_ix
   var text = document.createElementNS("http://www.w3.org/2000/svg", "text");
@@ -1333,7 +1553,7 @@ for (triangle of triangles) {
   text.setAttribute("text-anchor", "middle");
   text.setAttribute("alignment-baseline", "middle");
   text.textContent = triangle.id;
-  svg.appendChild(text);
+  triangleLabels.appendChild(text);
 
   // label triangle corners at the midpoint between corner and centroid
   /*
@@ -1357,6 +1577,21 @@ for (triangle of triangles) {
   } */
 
 }
+
+// Render the group overlays in an explicit layer above every triangle
+// background, then restore triangle labels above the overlays. Struts and
+// wiring follow on top.
+const groupOverlayLayer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+groupOverlayLayer.setAttribute("id", "group-overlays");
+for (const groupPath of group_polygons) {
+  if (groupPath) groupOverlayLayer.appendChild(groupPath);
+}
+svg.appendChild(groupOverlayLayer);
+const groupLoomLayer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+groupLoomLayer.setAttribute("id", "group-power-looms");
+svg.appendChild(groupLoomLayer);
+const loomInfoPanel = document.getElementById("loom-info");
+svg.appendChild(triangleLabels);
 
 var i = 0;
 for (strut of struts) {
@@ -1488,6 +1723,7 @@ for (strut of struts) {
   text.setAttribute("x", x);
   text.setAttribute("y", y+1);
   text.setAttribute("font-size", "12");
+  text.setAttribute("class", "strut-label");
   text.setAttribute("text-anchor", "middle");
   text.setAttribute("font-weight", "bold");
   text.setAttribute("fill", "white");
@@ -1554,7 +1790,159 @@ for (strut of struts) {
 
 
 
+function darkerGroupColor(color, factor = 0.72) {
+  const hex = color.slice(1);
+  const channels = [0, 2, 4].map(offset =>
+    Math.round(parseInt(hex.slice(offset, offset + 2), 16) * factor)
+  );
+  return `rgb(${channels[0]}, ${channels[1]}, ${channels[2]})`;
+}
+
+function hubPairKey(firstHubId, secondHubId) {
+  return firstHubId < secondHubId
+    ? `${firstHubId}:${secondHubId}`
+    : `${secondHubId}:${firstHubId}`;
+}
+
+function getGroupLedCount(group) {
+  let total = 0;
+  for (const stripId of group.strips) {
+    let stripLedCount = 0;
+    for (const triangle of triangles) {
+      if (triangle.strip !== stripId) continue;
+      for (const edge of triangle.edges || []) {
+        if (Number.isFinite(edge.last_led)) {
+          stripLedCount = Math.max(stripLedCount, edge.last_led + 1);
+        }
+      }
+    }
+    total += stripLedCount;
+  }
+  return total;
+}
+
+function drawGroupPowerLooms() {
+  const hubsByIndex = new Map(
+    Object.values(hubs).map(hub => [hub.ix, flatten3dCoordinates(hub.center)])
+  );
+  const strutLengthsByHubPair = new Map();
+  for (const strut of struts) {
+    const [firstHubKey, secondHubKey] = strut.hub_keys;
+    const firstHub = hubs[firstHubKey];
+    const secondHub = hubs[secondHubKey];
+    if (!firstHub || !secondHub) continue;
+    strutLengthsByHubPair.set(
+      hubPairKey(firstHub.ix, secondHub.ix),
+      strut.original_length
+    );
+  }
+
+  for (const group of groups) {
+    const routePoints = group.route
+      .map(hubIndex => hubsByIndex.get(hubIndex))
+      .filter(Boolean);
+    if (routePoints.length < 2) continue;
+
+    const [start, next] = routePoints;
+    const dx = start[0] - next[0];
+    const dy = start[1] - next[1];
+    const length = Math.hypot(dx, dy);
+    if (length === 0) continue;
+
+    // Continue the route 48 SVG units outward from its first hub.
+    const startExtension = [
+      start[0] + (dx / length) * 48,
+      start[1] + (dy / length) * 48
+    ];
+    const points = [startExtension, ...routePoints];
+    let loomLength = 0;
+    for (let i = 0; i < group.route.length - 1; i++) {
+      loomLength += strutLengthsByHubPair.get(
+        hubPairKey(group.route[i], group.route[i + 1])
+      ) || 0;
+    }
+    const ledCount = getGroupLedCount(group);
+    groupLoomMetrics.set(group.id, {
+      length: loomLength,
+      ledCount,
+      wattage: ledCount * 0.0833
+    });
+
+    const loom = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    loom.setAttribute("class", "group-power-loom");
+    loom.setAttribute("points", points.map(point => point.join(",")).join(" "));
+    loom.setAttribute("fill", "none");
+    loom.setAttribute("stroke", darkerGroupColor(GROUP_COLORS[group.id % GROUP_COLORS.length]));
+    loom.setAttribute("stroke-width", "6");
+    loom.setAttribute("stroke-linecap", "round");
+    loom.setAttribute("stroke-linejoin", "round");
+    loom.setAttribute("data-group-id", group.id);
+    loom.setAttribute("pointer-events", "stroke");
+    groupLoomLayer.appendChild(loom);
+
+    const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    label.setAttribute("class", "group-power-loom-label");
+    label.setAttribute("x", startExtension[0]);
+    label.setAttribute("y", startExtension[1]);
+    label.setAttribute("fill", darkerGroupColor(GROUP_COLORS[group.id % GROUP_COLORS.length]));
+    label.setAttribute("stroke", "white");
+    label.setAttribute("stroke-width", "4");
+    label.setAttribute("paint-order", "stroke");
+    label.setAttribute("font-size", "18");
+    label.setAttribute("font-weight", "bold");
+    label.setAttribute("text-anchor", "middle");
+    label.setAttribute("dominant-baseline", "middle");
+    label.setAttribute("data-group-id", group.id);
+    label.textContent = group.id;
+    groupLoomLayer.appendChild(label);
+
+    const loomColor = darkerGroupColor(GROUP_COLORS[group.id % GROUP_COLORS.length]);
+    for (const hubId of new Set(group.route)) {
+      if (!powered_hubs.includes(hubId)) continue;
+      const position = hubsByIndex.get(hubId);
+      if (!position) continue;
+
+      const hubRing = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      hubRing.setAttribute("class", "group-loom-hub-ring");
+      hubRing.setAttribute("cx", position[0]);
+      hubRing.setAttribute("cy", position[1]);
+      hubRing.setAttribute("r", "10");
+      hubRing.setAttribute("fill", "none");
+      hubRing.setAttribute("stroke", loomColor);
+      hubRing.setAttribute("stroke-width", "3");
+      hubRing.setAttribute("data-group-id", group.id);
+      groupLoomLayer.appendChild(hubRing);
+    }
+  }
+}
+
+function setLoomFocus(groupId) {
+  const focused = groupId !== null;
+  svg.classList.toggle("loom-focus", focused);
+
+  for (const element of groupLoomLayer.querySelectorAll(".group-power-loom, .group-power-loom-label, .group-loom-hub-ring")) {
+    element.classList.toggle("focused-loom-element", focused && element.dataset.groupId === String(groupId));
+  }
+  for (const hub of svg.querySelectorAll("[data-hub-index]")) {
+    const hubId = Number(hub.dataset.hubIndex);
+    const isRouteHub = focused && groups[groupId].route.includes(hubId);
+    hub.classList.toggle("focused-loom-hub", isRouteHub);
+  }
+
+}
+
+groupLoomLayer.addEventListener("pointerover", function(event) {
+  const loomElement = event.target.closest("[data-group-id]");
+  if (loomElement && groupLoomLayer.contains(loomElement)) {
+    setLoomFocus(Number(loomElement.dataset.groupId));
+  }
+});
+groupLoomLayer.addEventListener("pointerleave", function() {
+  setLoomFocus(null);
+});
+
 orderAndNameHubs();
+drawGroupPowerLooms();
 for (hub in hubs) {
   if (hubs[hub].struts.length < 2) {
     continue;
@@ -1566,12 +1954,15 @@ for (hub in hubs) {
   circle.setAttribute("cy", y);
   circle.setAttribute("r", "10");
   circle.setAttribute("class", "hub " + (hubs[hub].powered ? "powered-hub" : "unpowered-hub"));
+  circle.setAttribute("data-hub-index", hubs[hub].ix);
   circle.setAttribute("data-hub-key", hub);
   // add a label in the center of the circle with the hub.ix
   var text = document.createElementNS("http://www.w3.org/2000/svg", "text");
   text.setAttribute("x", x);
   text.setAttribute("y", y);
   text.setAttribute("font-size", "10");
+  text.setAttribute("class", "hub-label");
+  text.setAttribute("data-hub-index", hubs[hub].ix);
   text.setAttribute("text-anchor", "middle");
   text.setAttribute("alignment-baseline", "middle");
   text.setAttribute("fill", "white");
@@ -1586,6 +1977,12 @@ for (hub in hubs) {
   } else {
     wiring_stats.unpowered_hubs++;
   }
+}
+
+// Re-layer the looms above strut/hub geometry while keeping their labels on top.
+svg.appendChild(groupLoomLayer);
+for (const label of svg.querySelectorAll(".strut-label, .hub-label")) {
+  svg.appendChild(label);
 }
 
 // now create a list with all the struts
@@ -1677,7 +2074,20 @@ stats.innerHTML = `<h2>Wiring Stats</h2>
 <tr><th>Unpowered Hubs</th><td>${wiring_stats.unpowered_hubs}</td></tr>
 </table>`;
 
+loomInfoPanel.innerHTML = `<h3>Group Power Looms</h3>
+<table>
+  <thead><tr><th>Group</th><th>Loom Length</th><th>LEDs</th><th>Est. Power</th></tr></thead>
+  <tbody>${groups.map(group => {
+    const metrics = groupLoomMetrics.get(group.id) || {length: 0, ledCount: 0, wattage: 0};
+    return `<tr><td>${group.id}</td><td>${metrics.length.toFixed(2)} m</td>` +
+      `<td>${metrics.ledCount}</td><td>${metrics.wattage.toFixed(1)} W</td></tr>`;
+  }).join("")}</tbody>
+</table>`;
+
 const TRIANGLE_OPACITY_STORAGE_KEY = "toggle-triangle-opacity-enabled";
+const GROUP_OVERLAYS_STORAGE_KEY = "toggle-group-overlays-enabled";
+const GROUP_COLORS_STORAGE_KEY = "toggle-group-colors-enabled";
+const GROUP_POWER_LOOMS_STORAGE_KEY = "toggle-group-power-looms-enabled";
 const DEBUG_INFO_STORAGE_KEY = "debug-info-enabled";
 
 function setTriangleFillOpacity(enabled) {
@@ -1703,6 +2113,74 @@ function setTriangleFillOpacity(enabled) {
     const isEnabled = this.checked;
     setTriangleFillOpacity(isEnabled);
     localStorage.setItem(TRIANGLE_OPACITY_STORAGE_KEY, String(isEnabled));
+  });
+})();
+
+function setGroupOverlaysVisible(visible) {
+  const groupPaths = document.querySelectorAll("#svg .group-polygon");
+  for (const path of groupPaths) {
+    path.setAttribute("visibility", visible ? "visible" : "hidden");
+  }
+}
+
+(function initGroupOverlayToggle() {
+  const toggle = document.getElementById("toggle-group-overlays");
+  if (!toggle) return;
+
+  // default = true if no saved value exists
+  const saved = localStorage.getItem(GROUP_OVERLAYS_STORAGE_KEY)
+    ?? localStorage.getItem("toggle-channel-hatches-enabled");
+  const enabled = saved === null ? true : saved === "true";
+
+  toggle.checked = enabled;
+  setGroupOverlaysVisible(enabled);
+
+  toggle.addEventListener("change", function () {
+    const isEnabled = this.checked;
+    setGroupOverlaysVisible(isEnabled);
+    localStorage.setItem(GROUP_OVERLAYS_STORAGE_KEY, String(isEnabled));
+  });
+})();
+
+function setGroupColorsEnabled(enabled) {
+  for (let groupId = 0; groupId < group_polygons.length; groupId++) {
+    const path = group_polygons[groupId];
+    if (!path) continue;
+
+    path.setAttribute("fill", enabled
+      ? GROUP_COLORS[groupId % GROUP_COLORS.length]
+      : hatchFromGroupIndex(groupId));
+    path.setAttribute("fill-opacity", "1");
+  }
+}
+
+(function initGroupColorsToggle() {
+  const toggle = document.getElementById("toggle-group-colors");
+  if (!toggle) return;
+
+  const enabled = localStorage.getItem(GROUP_COLORS_STORAGE_KEY) === "true";
+  toggle.checked = enabled;
+  setGroupColorsEnabled(enabled);
+
+  toggle.addEventListener("change", function () {
+    const useColors = this.checked;
+    setGroupColorsEnabled(useColors);
+    localStorage.setItem(GROUP_COLORS_STORAGE_KEY, String(useColors));
+  });
+})();
+
+(function initGroupPowerLoomsToggle() {
+  const toggle = document.getElementById("toggle-group-power-looms");
+  if (!toggle) return;
+
+  const enabled = localStorage.getItem(GROUP_POWER_LOOMS_STORAGE_KEY) !== "false";
+  toggle.checked = enabled;
+  groupLoomLayer.setAttribute("visibility", enabled ? "visible" : "hidden");
+
+  toggle.addEventListener("change", function () {
+    const showLooms = this.checked;
+    groupLoomLayer.setAttribute("visibility", showLooms ? "visible" : "hidden");
+    localStorage.setItem(GROUP_POWER_LOOMS_STORAGE_KEY, String(showLooms));
   });
 })();
 
