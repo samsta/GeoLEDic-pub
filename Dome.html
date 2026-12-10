@@ -6,19 +6,24 @@ polygon {
   stroke: black;
 }
 #svg > *,
-#svg .group-power-loom,
-#svg .group-power-loom-label,
-#svg .group-loom-hub-ring,
+#svg .loom-element,
 #svg .hub,
 #svg .hub-label {
   transition: opacity 140ms ease;
 }
-#svg.loom-focus > :not(#group-power-looms) {
+#svg.loom-focus > :not(.loom-layer) {
   opacity: 0.14;
 }
-#svg.loom-focus #group-power-looms .group-power-loom:not(.focused-loom-element),
-#svg.loom-focus #group-power-looms .group-power-loom-label:not(.focused-loom-element),
-#svg.loom-focus #group-power-looms .group-loom-hub-ring:not(.focused-loom-element) {
+#svg.desaturate > :not(.loom-layer) {
+  filter: grayscale(1);
+}
+.loom-info tr.loom-row {
+  cursor: default;
+}
+.loom-info tr.loom-row.row-highlight td {
+  background: #ffe9a8;
+}
+#svg.loom-focus .loom-layer .loom-element:not(.focused-loom-element) {
   opacity: 0.14;
 }
 #svg.loom-focus .focused-loom-hub {
@@ -181,6 +186,26 @@ table#strut_table {
   left: 20px;
   top: 20px;
   transform-origin: top left;
+  font: 14px sans-serif;
+  z-index: 2;
+}
+#legend > summary {
+  cursor: pointer;
+  user-select: none;
+  font-weight: bold;
+  padding: 2px 6px;
+  width: fit-content;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 4px;
+}
+#legend[open] {
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 6px;
+  padding: 4px 8px 6px;
+}
+#legend[open] > summary {
+  background: none;
+  padding-left: 0;
 }
 #svg {
   max-width: 100vw;
@@ -195,25 +220,31 @@ table#strut_table {
 <div id="container">
   <svg id="svg" width="1300" height="1300" viewBox="0 0 1300 1300">
   </svg>
-  <div id="legend">
+  <details id="legend" open>
+    <summary>Legend &amp; options</summary>
     <table>
       <tr><td><svg width="30" height="25"><circle cx="15" cy="12.5" r="10" class="hub powered-hub"/></svg></td><td>Powered Hub</td></tr>
       <tr><td><svg width="30" height="25"><circle cx="15" cy="12.5" r="10" class="hub unpowered-hub"/></svg></td><td>Unpowered Hub</td></tr>
       <tr><td><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" class="signal-wire"/></svg></td><td>Signal Wire</td></tr>
       <tr><td><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" class="power-wire"/></svg></td><td>Power Wire</td></tr>
       <tr><td><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" stroke="#333" stroke-width="6" stroke-linecap="round"/></svg></td><td>Group Power Loom</td></tr>
+      <tr><td><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" stroke="#333" stroke-width="4" stroke-dasharray="8 4"/></svg></td><td>Group Signal Cat6 (trunk)</td></tr>
+      <tr><td><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" stroke="#333" stroke-width="2.5" stroke-linecap="round"/></svg></td><td>Signal Pair (after split)</td></tr>
+      <tr><td><svg width="30" height="16"><circle cx="15" cy="8" r="7" fill="#333" stroke="white" stroke-width="1.5"/></svg></td><td>Signal Split Point</td></tr>
       <tr><td><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" class="led-strip"/></svg></td><td>LED Strip</td></tr>
       <tr><td><svg width="30" height="10"><circle cx="15" cy="5" r="4" class="strip-start"/></svg></td><td>Strip Start</td></tr>
       <tr><td><input type="checkbox" id="toggle-triangle-opacity"></td><td>Triangle Background</td></tr>
       <tr><td><input type="checkbox" id="toggle-group-overlays"></td><td>Group Overlay</td></tr>
       <tr><td><input type="checkbox" id="toggle-group-colors"></td><td><label id="toggle-group-colors-label" for="toggle-group-colors">Use Group Colors</label></td></tr>
       <tr><td><input type="checkbox" id="toggle-group-power-looms"></td><td>Group Power Looms</td></tr>
+      <tr><td><input type="checkbox" id="toggle-group-signal-looms"></td><td>Group Signal Looms</td></tr>
+      <tr><td><input type="checkbox" id="toggle-desaturate"></td><td>Desaturate all but looms</td></tr>
       <tr><td><input type="checkbox" id="toggle-debug-info"></td><td>Debug Info</td></tr>
     </table>
-  </div>
+  </details>
   <div id="sidebar">
     <div id="stats"></div>
-    <div id="loom-info" class="loom-info" aria-label="Group power loom metrics"></div>
+    <div id="loom-info" class="loom-info" aria-label="Group loom metrics"></div>
     <div id="element_info"></div>
   </div>
 </div>
@@ -636,14 +667,14 @@ struts = [{"start": [-1.854, 5.706, 0.0], "end": [-0.0, 6.0, 0.0], "center": [-0
 {"start": [-0.0, 0.0, 6.0], "end": [-0.0, -1.325, 5.851], "center": [-0.0, -0.6625, 5.9254999999999995], "tier": 11, "type": "A", "extends_beyond_corner": null, "original_length": 1.3333514165440408, "length": 1.155, "edges": [{"triangle": 157, "edge": 0, "strip": 30}, {"triangle": 158, "edge": 2, "strip": 30}], "ix": 247},
 {"start": [-0.0, 0.0, 6.0], "end": [1.26, -0.409, 5.851], "center": [0.63, -0.2045, 5.9254999999999995], "tier": 11, "type": "A", "extends_beyond_corner": null, "original_length": 1.3330723911326046, "length": 1.155, "edges": [{"triangle": 158, "edge": 0, "strip": 30}, {"triangle": 159, "edge": 2, "strip": 30}], "ix": 248},
 {"start": [0.779, 1.072, 5.851], "end": [-0.0, 0.0, 6.0], "center": [0.3895, 0.536, 5.9254999999999995], "tier": 11, "type": "A", "extends_beyond_corner": null, "original_length": 1.3335014060734995, "length": 1.155, "edges": [{"triangle": 155, "edge": 2, "strip": 30}, {"triangle": 159, "edge": 0, "strip": 30}], "ix": 249}];
-groups = [{"id": 0, "strips": [10, 1, 12, 11], "route": [19, 39, 59, 40, 21, 22, 42, 61]},
-{"id": 1, "strips": [2, 13, 25, 14], "route": [4, 3, 23, 43, 63, 77, 78]},
-{"id": 2, "strips": [3, 15, 16, 4], "route": [4, 24, 25, 45, 46, 47, 28, 8, 7]},
-{"id": 3, "strips": [5, 26, 30], "route": [11, 30, 49, 29, 48, 66, 79, 86, 90]},
-{"id": 4, "strips": [6, 18, 17, 27], "route": [11, 12, 31, 50, 67, 80, 81]},
-{"id": 5, "strips": [7, 19, 20, 21], "route": [15, 34, 54, 70, 52, 33, 52, 51]},
-{"id": 6, "strips": [8, 22, 28, 23], "route": [15, 16, 35, 55, 71, 83, 84, 73]},
-{"id": 7, "strips": [9, 0, 24, 29], "route": [19, 38, 37, 57, 58, 74, 75]}];
+groups = [{"id": 0, "strips": [10, 1, 12, 11], "power_route": [19, 39, 59, 40, 21, 22, 42, 61], "signal_route": [5, 24, 23, 22, 41, 40], "signal_branches": [{"strip": 10, "route": [40, 59]}, {"strip": 1, "route": [40, 21]}, {"strip": 12, "route": [40, 41, 42]}, {"strip": 11, "route": [40, 61]}]},
+{"id": 1, "strips": [2, 13, 25, 14], "power_route": [4, 3, 23, 43, 63, 77, 78], "signal_route": [5, 24, 43], "signal_branches": [{"strip": 2, "route": [43, 23, 3]}, {"strip": 13, "route": [43]}, {"strip": 25, "route": [43, 63, 77]}, {"strip": 14, "route": [43, 44, 64]}]},
+{"id": 2, "strips": [3, 15, 16, 4], "power_route": [4, 24, 25, 45, 46, 47, 28, 8, 7], "signal_route": [5, 25, 45], "signal_branches": [{"strip": 3, "route": [45, 25]}, {"strip": 15, "route": [45, 46]}, {"strip": 16, "route": [45, 46, 47]}, {"strip": 4, "route": [45, 26, 7]}]},
+{"id": 3, "strips": [27, 26, 30], "power_route": [11, 30, 50, 68, 81, 87, 90, 87, 79], "signal_route": [5, 25, 45, 64, 78, 86, 87], "signal_branches": [{"strip": 27, "route": [87, 81]}, {"strip": 26, "route": [87, 79]}, {"strip": 30, "route": [87, 90]}]},
+{"id": 4, "strips": [6, 18, 17, 5], "power_route": [11, 12, 31, 50, 67, 49, 29], "signal_route": [5, 25, 45, 46, 47, 48, 49, 30], "signal_branches": [{"strip": 6, "route": [30, 11]}, {"strip": 18, "route": [30, 50]}, {"strip": 17, "route": [30, 49, 67]}, {"strip": 5, "route": [30, 49, 29]}]},
+{"id": 5, "strips": [7, 19, 20, 21], "power_route": [15, 34, 54, 70, 52, 33, 52, 51], "signal_route": [5, 25, 45, 46, 47, 48, 49, 50, 51, 52], "signal_branches": [{"strip": 7, "route": [52, 33]}, {"strip": 19, "route": [52, 51]}, {"strip": 20, "route": [52, 70]}, {"strip": 21, "route": [52, 53, 54]}]},
+{"id": 6, "strips": [8, 22, 28, 23], "power_route": [15, 16, 35, 55, 71, 83, 84, 73], "signal_route": [5, 24, 43, 62, 76, 75, 84, 72, 55], "signal_branches": [{"strip": 8, "route": [55, 35, 15]}, {"strip": 22, "route": [55]}, {"strip": 28, "route": [55, 71, 83]}, {"strip": 23, "route": [55, 56, 73]}]},
+{"id": 7, "strips": [9, 0, 24, 29], "power_route": [19, 38, 37, 57, 58, 74, 75], "signal_route": [5, 24, 23, 22, 41, 40, 59, 58], "signal_branches": [{"strip": 9, "route": [58, 57, 37]}, {"strip": 0, "route": [58, 38, 19]}, {"strip": 24, "route": [58]}, {"strip": 29, "route": [58, 74, 75]}]}];
 //> DOMEDATA
 
 hub_names = [
@@ -692,6 +723,9 @@ const TWO_PI = 2 * Math.PI;
 var group_polygons = [null, null, null, null, null, null, null, null];
 var group_polygon_edges = Array.from({length: 8}, () => new Map());
 const groupLoomMetrics = new Map();
+const groupSignalMetrics = new Map();
+const stripStartPositions = new Map();
+const SIGNAL_ORIGIN_HUB = 5;
 const GROUP_COLORS = [
   "#e63946", "#2a9d8f", "#3a86ff", "#f77f00",
   "#8338ec", "#0081a7", "#c9184a", "#6a994e"
@@ -1602,7 +1636,12 @@ for (const groupPath of group_polygons) {
 svg.appendChild(groupOverlayLayer);
 const groupLoomLayer = document.createElementNS("http://www.w3.org/2000/svg", "g");
 groupLoomLayer.setAttribute("id", "group-power-looms");
+groupLoomLayer.setAttribute("class", "loom-layer");
 svg.appendChild(groupLoomLayer);
+const groupSignalLayer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+groupSignalLayer.setAttribute("id", "group-signal-looms");
+groupSignalLayer.setAttribute("class", "loom-layer");
+svg.appendChild(groupSignalLayer);
 const loomInfoPanel = document.getElementById("loom-info");
 svg.appendChild(triangleLabels);
 
@@ -1700,6 +1739,7 @@ for (strut of struts) {
       start_circle.setAttribute("r", "4");
       start_circle.setAttribute("class", "strip-start");
       svg.appendChild(start_circle);
+      stripStartPositions.set(strut.edges[j].strip, [led_strip.start[0], led_strip.start[1]]);
       wiring_stats.strip_starts++;
     }
 
@@ -1834,10 +1874,34 @@ function getGroupLedCount(group) {
   return total;
 }
 
-function drawGroupPowerLooms() {
+function getLoomGeometry() {
   const hubsByIndex = new Map(
     Object.values(hubs).map(hub => [hub.ix, flatten3dCoordinates(hub.center)])
   );
+  const strutLengthsByHubPair = new Map();
+  for (const strut of struts) {
+    const [firstHubKey, secondHubKey] = strut.hub_keys;
+    const firstHub = hubs[firstHubKey];
+    const secondHub = hubs[secondHubKey];
+    if (!firstHub || !secondHub) continue;
+    strutLengthsByHubPair.set(
+      hubPairKey(firstHub.ix, secondHub.ix),
+      strut.original_length
+    );
+  }
+  return {hubsByIndex, strutLengthsByHubPair};
+}
+
+function getRouteLength(route, strutLengthsByHubPair) {
+  let total = 0;
+  for (let i = 0; i < route.length - 1; i++) {
+    total += strutLengthsByHubPair.get(hubPairKey(route[i], route[i + 1])) || 0;
+  }
+  return total;
+}
+
+function drawGroupPowerLooms() {
+  const {hubsByIndex, strutLengthsByHubPair} = getLoomGeometry();
   const groupIdsByHubIndex = new Map();
   for (const hub of Object.values(hubs)) {
     const adjacentStrips = new Set(
@@ -1851,20 +1915,9 @@ function drawGroupPowerLooms() {
         .map(group => group.id)
     ));
   }
-  const strutLengthsByHubPair = new Map();
-  for (const strut of struts) {
-    const [firstHubKey, secondHubKey] = strut.hub_keys;
-    const firstHub = hubs[firstHubKey];
-    const secondHub = hubs[secondHubKey];
-    if (!firstHub || !secondHub) continue;
-    strutLengthsByHubPair.set(
-      hubPairKey(firstHub.ix, secondHub.ix),
-      strut.original_length
-    );
-  }
 
   for (const group of groups) {
-    const routePoints = group.route
+    const routePoints = group.power_route
       .map(hubIndex => hubsByIndex.get(hubIndex))
       .filter(Boolean);
     if (routePoints.length < 2) continue;
@@ -1875,18 +1928,13 @@ function drawGroupPowerLooms() {
     const length = Math.hypot(dx, dy);
     if (length === 0) continue;
 
-    // Continue the route 48 SVG units outward from its first hub.
+    // Continue the power_route 48 SVG units outward from its first hub.
     const startExtension = [
       start[0] + (dx / length) * 48,
       start[1] + (dy / length) * 48
     ];
     const points = [startExtension, ...routePoints];
-    let loomLength = 0;
-    for (let i = 0; i < group.route.length - 1; i++) {
-      loomLength += strutLengthsByHubPair.get(
-        hubPairKey(group.route[i], group.route[i + 1])
-      ) || 0;
-    }
+    const loomLength = getRouteLength(group.power_route, strutLengthsByHubPair);
     const ledCount = getGroupLedCount(group);
     groupLoomMetrics.set(group.id, {
       length: loomLength,
@@ -1895,7 +1943,7 @@ function drawGroupPowerLooms() {
     });
 
     const loom = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
-    loom.setAttribute("class", "group-power-loom");
+    loom.setAttribute("class", "group-power-loom loom-element");
     loom.setAttribute("points", points.map(point => point.join(",")).join(" "));
     loom.setAttribute("fill", "none");
     loom.setAttribute("stroke", darkerGroupColor(GROUP_COLORS[group.id % GROUP_COLORS.length]));
@@ -1903,11 +1951,11 @@ function drawGroupPowerLooms() {
     loom.setAttribute("stroke-linecap", "round");
     loom.setAttribute("stroke-linejoin", "round");
     loom.setAttribute("data-group-id", group.id);
-    loom.setAttribute("pointer-events", "stroke");
+    loom.setAttribute("pointer-events", "visibleStroke");
     groupLoomLayer.appendChild(loom);
 
     const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    label.setAttribute("class", "group-power-loom-label");
+    label.setAttribute("class", "group-power-loom-label loom-element");
     label.setAttribute("x", startExtension[0]);
     label.setAttribute("y", startExtension[1]);
     label.setAttribute("fill", darkerGroupColor(GROUP_COLORS[group.id % GROUP_COLORS.length]));
@@ -1923,14 +1971,14 @@ function drawGroupPowerLooms() {
     groupLoomLayer.appendChild(label);
 
     const loomColor = darkerGroupColor(GROUP_COLORS[group.id % GROUP_COLORS.length]);
-    for (const hubId of new Set(group.route)) {
+    for (const hubId of new Set(group.power_route)) {
       if (!powered_hubs.includes(hubId)) continue;
       if (!groupIdsByHubIndex.get(hubId)?.has(group.id)) continue;
       const position = hubsByIndex.get(hubId);
       if (!position) continue;
 
       const hubRing = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      hubRing.setAttribute("class", "group-loom-hub-ring");
+      hubRing.setAttribute("class", "group-loom-hub-ring loom-element");
       hubRing.setAttribute("cx", position[0]);
       hubRing.setAttribute("cy", position[1]);
       hubRing.setAttribute("r", "10");
@@ -1943,33 +1991,138 @@ function drawGroupPowerLooms() {
   }
 }
 
-function setLoomFocus(groupId) {
+function drawGroupSignalLooms() {
+  const {hubsByIndex, strutLengthsByHubPair} = getLoomGeometry();
+  const svgNS = "http://www.w3.org/2000/svg";
+
+  for (const group of groups) {
+    const color = GROUP_COLORS[group.id % GROUP_COLORS.length];
+    const trunk = group.signal_route;
+    const splitHub = trunk[trunk.length - 1];
+    const trunkLength = getRouteLength(trunk, strutLengthsByHubPair);
+    const pairs = group.signal_branches.map(branch => ({
+      strip: branch.strip,
+      length: getRouteLength(branch.route, strutLengthsByHubPair)
+    }));
+    groupSignalMetrics.set(group.id, {
+      splitHub,
+      trunkLength,
+      pairs,
+      longestPair: Math.max(...pairs.map(pair => pair.length))
+    });
+
+    const addPolyline = (route, className, width, extra, endPoint) => {
+      const points = route.map(hubIndex => hubsByIndex.get(hubIndex)).filter(Boolean);
+      if (endPoint) points.push(endPoint);
+      if (points.length < 2) return;
+      const line = document.createElementNS(svgNS, "polyline");
+      line.setAttribute("class", className + " loom-element");
+      line.setAttribute("points", points.map(point => point.join(",")).join(" "));
+      line.setAttribute("fill", "none");
+      line.setAttribute("stroke", color);
+      line.setAttribute("stroke-width", width);
+      line.setAttribute("stroke-linejoin", "round");
+      line.setAttribute("data-group-id", group.id);
+      line.setAttribute("pointer-events", "visibleStroke");
+      for (const [name, value] of Object.entries(extra)) line.setAttribute(name, value);
+      groupSignalLayer.appendChild(line);
+    };
+
+    addPolyline(trunk, "group-signal-trunk", "4", {"stroke-dasharray": "10 6"});
+    for (const branch of group.signal_branches) {
+      // The final dogleg runs from the last hub to the strip start, making
+      // pairs that double back along the trunk visible.
+      addPolyline(branch.route, "group-signal-pair", "2.5", {"stroke-linecap": "round"},
+        stripStartPositions.get(branch.strip));
+    }
+
+    const splitPosition = hubsByIndex.get(splitHub);
+    if (!splitPosition) continue;
+    const marker = document.createElementNS(svgNS, "circle");
+    marker.setAttribute("class", "group-signal-split loom-element");
+    marker.setAttribute("cx", splitPosition[0]);
+    marker.setAttribute("cy", splitPosition[1]);
+    marker.setAttribute("r", "8");
+    marker.setAttribute("fill", color);
+    marker.setAttribute("stroke", "white");
+    marker.setAttribute("stroke-width", "1.5");
+    marker.setAttribute("data-group-id", group.id);
+    groupSignalLayer.appendChild(marker);
+
+    const label = document.createElementNS(svgNS, "text");
+    label.setAttribute("class", "group-signal-split-label loom-element");
+    label.setAttribute("x", splitPosition[0]);
+    label.setAttribute("y", splitPosition[1]);
+    label.setAttribute("fill", "white");
+    label.setAttribute("font-size", "11");
+    label.setAttribute("font-weight", "bold");
+    label.setAttribute("text-anchor", "middle");
+    label.setAttribute("dominant-baseline", "central");
+    label.setAttribute("data-group-id", group.id);
+    label.textContent = group.id;
+    groupSignalLayer.appendChild(label);
+  }
+}
+
+function getFocusedRouteHubs(kind, groupId) {
+  const group = groups[groupId];
+  if (kind === "signal") {
+    return new Set([...group.signal_route, ...group.signal_branches.flatMap(branch => branch.route)]);
+  }
+  return new Set(group.power_route);
+}
+
+function setLoomFocus(kind, groupId) {
   const focused = groupId !== null;
   svg.classList.toggle("loom-focus", focused);
 
-  for (const element of groupLoomLayer.querySelectorAll(".group-power-loom, .group-power-loom-label, .group-loom-hub-ring")) {
-    element.classList.toggle("focused-loom-element", focused && element.dataset.groupId === String(groupId));
+  for (const [layerKind, layer] of [["power", groupLoomLayer], ["signal", groupSignalLayer]]) {
+    for (const element of layer.querySelectorAll(".loom-element")) {
+      element.classList.toggle("focused-loom-element",
+        focused && layerKind === kind && element.dataset.groupId === String(groupId));
+    }
   }
+  for (const row of loomInfoPanel.querySelectorAll("tr.loom-row")) {
+    row.classList.toggle("row-highlight",
+      focused && row.dataset.loomKind === kind && row.dataset.groupId === String(groupId));
+  }
+  const routeHubs = focused ? getFocusedRouteHubs(kind, groupId) : new Set();
   for (const hub of svg.querySelectorAll("[data-hub-index]")) {
-    const hubId = Number(hub.dataset.hubIndex);
-    const isRouteHub = focused && groups[groupId].route.includes(hubId);
-    hub.classList.toggle("focused-loom-hub", isRouteHub);
+    hub.classList.toggle("focused-loom-hub", routeHubs.has(Number(hub.dataset.hubIndex)));
   }
-
 }
 
-groupLoomLayer.addEventListener("pointerover", function(event) {
-  const loomElement = event.target.closest("[data-group-id]");
-  if (loomElement && groupLoomLayer.contains(loomElement)) {
-    setLoomFocus(Number(loomElement.dataset.groupId));
+function isLoomLayerVisible(layer) {
+  return layer.getAttribute("visibility") !== "hidden";
+}
+
+const loomLayersByKind = {power: groupLoomLayer, signal: groupSignalLayer};
+loomInfoPanel.addEventListener("pointerover", function(event) {
+  const row = event.target.closest("tr.loom-row");
+  if (row && loomInfoPanel.contains(row) && isLoomLayerVisible(loomLayersByKind[row.dataset.loomKind])) {
+    setLoomFocus(row.dataset.loomKind, Number(row.dataset.groupId));
   }
 });
-groupLoomLayer.addEventListener("pointerleave", function() {
-  setLoomFocus(null);
+loomInfoPanel.addEventListener("pointerleave", function() {
+  setLoomFocus(null, null);
 });
+
+for (const [kind, layer] of [["power", groupLoomLayer], ["signal", groupSignalLayer]]) {
+  layer.addEventListener("pointerover", function(event) {
+    if (!isLoomLayerVisible(layer)) return;
+    const loomElement = event.target.closest("[data-group-id]");
+    if (loomElement && layer.contains(loomElement)) {
+      setLoomFocus(kind, Number(loomElement.dataset.groupId));
+    }
+  });
+  layer.addEventListener("pointerleave", function() {
+    setLoomFocus(null, null);
+  });
+}
 
 orderAndNameHubs();
 drawGroupPowerLooms();
+drawGroupSignalLooms();
 for (hub in hubs) {
   if (hubs[hub].struts.length < 2) {
     continue;
@@ -2106,15 +2259,31 @@ loomInfoPanel.innerHTML = `<h3>Group Power Looms</h3>
   <thead><tr><th>Group</th><th>Loom Length</th><th>LEDs</th><th>Est. Power</th></tr></thead>
   <tbody>${groups.map(group => {
     const metrics = groupLoomMetrics.get(group.id) || {length: 0, ledCount: 0, wattage: 0};
-    return `<tr><td>${group.id}</td><td>${metrics.length.toFixed(2)} m</td>` +
+    return `<tr class="loom-row" data-loom-kind="power" data-group-id="${group.id}"><td>${group.id}</td><td>${metrics.length.toFixed(2)} m</td>` +
       `<td>${metrics.ledCount}</td><td>${metrics.wattage.toFixed(1)} W</td></tr>`;
   }).join("")}</tbody>
-</table>`;
+</table>
+<h3>Group Signal Looms</h3>
+<table>
+  <thead><tr><th>Group</th><th>Cat6 Trunk</th><th>Split Hub</th><th>Pairs (strip: length)</th><th>Longest Pair</th></tr></thead>
+  <tbody>${groups.map(group => {
+    const metrics = groupSignalMetrics.get(group.id);
+    const pairs = metrics.pairs.map(pair =>
+      pair.length === metrics.longestPair
+        ? `<b>${pair.strip}: ${pair.length.toFixed(2)}</b>`
+        : `${pair.strip}: ${pair.length.toFixed(2)}`).join("<br>");
+    return `<tr class="loom-row" data-loom-kind="signal" data-group-id="${group.id}"><td>${group.id}</td><td>${metrics.trunkLength.toFixed(2)} m</td>` +
+      `<td>${metrics.splitHub}</td><td>${pairs}</td><td>${metrics.longestPair.toFixed(2)} m</td></tr>`;
+  }).join("")}</tbody>
+</table>
+<div>All signal looms start at hub ${SIGNAL_ORIGIN_HUB}. Max pair length: ${Math.max(...[...groupSignalMetrics.values()].map(m => m.longestPair)).toFixed(2)} m</div>`;
 
 const TRIANGLE_OPACITY_STORAGE_KEY = "toggle-triangle-opacity-enabled";
 const GROUP_OVERLAYS_STORAGE_KEY = "toggle-group-overlays-enabled";
 const GROUP_COLORS_STORAGE_KEY = "toggle-group-colors-enabled";
 const GROUP_POWER_LOOMS_STORAGE_KEY = "toggle-group-power-looms-enabled";
+const GROUP_SIGNAL_LOOMS_STORAGE_KEY = "toggle-group-signal-looms-enabled";
+const DESATURATE_STORAGE_KEY = "toggle-desaturate-enabled";
 const DEBUG_INFO_STORAGE_KEY = "debug-info-enabled";
 
 function setTriangleFillOpacity(enabled) {
@@ -2210,20 +2379,38 @@ function setGroupColorsEnabled(enabled) {
   });
 })();
 
-(function initGroupPowerLoomsToggle() {
-  const toggle = document.getElementById("toggle-group-power-looms");
+function initLoomToggle(toggleId, layer, storageKey) {
+  const toggle = document.getElementById(toggleId);
   if (!toggle) return;
 
-  const enabled = localStorage.getItem(GROUP_POWER_LOOMS_STORAGE_KEY) !== "false";
+  const enabled = localStorage.getItem(storageKey) !== "false";
   toggle.checked = enabled;
-  groupLoomLayer.setAttribute("visibility", enabled ? "visible" : "hidden");
+  layer.setAttribute("visibility", enabled ? "visible" : "hidden");
 
   toggle.addEventListener("change", function () {
-    const showLooms = this.checked;
-    groupLoomLayer.setAttribute("visibility", showLooms ? "visible" : "hidden");
-    localStorage.setItem(GROUP_POWER_LOOMS_STORAGE_KEY, String(showLooms));
+    const show = this.checked;
+    layer.setAttribute("visibility", show ? "visible" : "hidden");
+    if (!show) setLoomFocus(null, null);
+    localStorage.setItem(storageKey, String(show));
+  });
+}
+
+// Hubs are drawn after the loom layers; raise the signal layer so its split markers stay hoverable.
+svg.appendChild(groupSignalLayer);
+
+(function initDesaturateToggle() {
+  const toggle = document.getElementById("toggle-desaturate");
+  if (!toggle) return;
+  toggle.checked = localStorage.getItem(DESATURATE_STORAGE_KEY) === "true";
+  svg.classList.toggle("desaturate", toggle.checked);
+  toggle.addEventListener("change", function () {
+    svg.classList.toggle("desaturate", this.checked);
+    localStorage.setItem(DESATURATE_STORAGE_KEY, String(this.checked));
   });
 })();
+
+initLoomToggle("toggle-group-power-looms", groupLoomLayer, GROUP_POWER_LOOMS_STORAGE_KEY);
+initLoomToggle("toggle-group-signal-looms", groupSignalLayer, GROUP_SIGNAL_LOOMS_STORAGE_KEY);
 
 (function initDebugInfoToggle() {
   const toggle = document.getElementById("toggle-debug-info");
